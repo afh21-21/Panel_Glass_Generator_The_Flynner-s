@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Glass Generator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      background: #11151c;
+      color: #e6edf3;
+    }
+    @media (max-width: 780px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid #30363d;
+      }
+    }
+    .sidebar {
+      padding: 20px;
+      background: #161b22;
+      border-right: 1px solid #30363d;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { margin: 0; font-size: 18px; }
+    .subtitle { margin: 0; font-size: 12px; color: #8b949e; line-height: 1.4; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #9da7b3;
+    }
+    input[type="number"],
+    input[type="color"],
+    input[type="range"] {
+      width: 100%;
+    }
+    input[type="number"] {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+    }
+    input[type="color"] {
+      height: 36px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      cursor: pointer;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    button {
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: #7c6df2;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #6a5ae0;
+    }
+    .btn-secondary {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+    }
+    .btn-secondary:hover {
+      background: #2b313a;
+    }
+    .preview-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background-image:
+        linear-gradient(45deg, #1c222d 25%, transparent 25%),
+        linear-gradient(-45deg, #1c222d 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1c222d 75%),
+        linear-gradient(-45deg, transparent 75%, #1c222d 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      overflow: auto;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <h1>Panel Glass Generator</h1>
+      <p class="subtitle">Create clean, transparent glass-styled PNG panels with custom dimensions and borders.</p>
+    </div>
+
+    <div class="row">
+      <label>Width (px)
+        <input type="number" id="width" value="520" min="20" max="3840" />
+      </label>
+      <label>Height (px)
+        <input type="number" id="height" value="280" min="20" max="2160" />
+      </label>
+    </div>
+
+    <label>Corner Radius (<span id="radVal">18</span>px)
+      <input type="range" id="radius" value="18" min="0" max="160" />
+    </label>
+
+    <div class="row">
+      <label>Panel Color
+        <input type="color" id="bgColor" value="#141c2a" />
+      </label>
+      <label>Border Color
+        <input type="color" id="borderColor" value="#ffffff" />
+      </label>
+    </div>
+
+    <label>Panel Opacity (<span id="bgOpVal">0.35</span>)
+      <input type="range" id="bgOpacity" value="0.35" min="0" max="1" step="0.01" />
+    </label>
+
+    <label>Border Opacity (<span id="bdOpVal">0.18</span>)
+      <input type="range" id="borderOpacity" value="0.18" min="0" max="1" step="0.01" />
+    </label>
+
+    <label>Border Width (<span id="bdWVal">1</span>px)
+      <input type="range" id="borderWidth" value="1" min="0" max="12" step="0.5" />
+    </label>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="downloadBtn">Download Transparent PNG</button>
+      <button type="button" class="btn-secondary" id="resetBtn">Reset Defaults</button>
+    </div>
+  </aside>
+
+  <main class="preview-area">
+    <canvas id="canvas"></canvas>
+  </main>
+
+  <script>
+    const defaults = {
+      width: 520,
+      height: 280,
+      radius: 18,
+      bgColor: '#141c2a',
+      borderColor: '#ffffff',
+      bgOpacity: 0.35,
+      borderOpacity: 0.18,
+      borderWidth: 1
+    };
+
+    const fields = Object.keys(defaults).reduce((acc, id) => {
+      acc[id] = document.getElementById(id);
+      return acc;
+    }, {});
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function render() {
+      const w = Math.max(20, Math.min(3840, Number(fields.width.value) || defaults.width));
+      const h = Math.max(20, Math.min(2160, Number(fields.height.value) || defaults.height));
+      const r = Number(fields.radius.value);
+      const bw = Number(fields.borderWidth.value);
+      const bgOp = Number(fields.bgOpacity.value);
+      const bdOp = Number(fields.borderOpacity.value);
+
+      document.getElementById('radVal').textContent = r;
+      document.getElementById('bgOpVal').textContent = bgOp.toFixed(2);
+      document.getElementById('bdOpVal').textContent = bdOp.toFixed(2);
+      document.getElementById('bdWVal').textContent = bw;
+
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+
+      const inset = bw / 2;
+      const maxRadius = Math.max(0, Math.min(r, (w - bw) / 2, (h - bw) / 2));
+
+      ctx.beginPath();
+      ctx.roundRect(inset, inset, Math.max(1, w - bw), Math.max(1, h - bw), maxRadius);
+      ctx.closePath();
+
+      ctx.fillStyle = hexToRgba(fields.bgColor.value, bgOp);
+      ctx.fill();
+
+      if (bw > 0 && bdOp > 0) {
+        ctx.lineWidth = bw;
+        ctx.strokeStyle = hexToRgba(fields.borderColor.value, bdOp);
+        ctx.stroke();
+      }
+    }
+
+    Object.values(fields).forEach((el) => {
+      el.addEventListener('input', render);
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `glass-panel-${canvas.width}x${canvas.height}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      Object.entries(defaults).forEach(([key, val]) => {
+        fields[key].value = val;
+      });
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
