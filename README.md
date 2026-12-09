@@ -17,7 +17,7 @@ Once GitHub Pages is enabled on the `main` branch (`/ (root)`), the generator is
 
 ## Usage
 
-1. Open the GitHub Pages link above, or open `index.html` / `glass-generator.html` directly in your browser.
+1. Open the GitHub Pages link above `https://afh21-21.github.io/Panel_Glass_Generator_The_Flynner-s/` directly in your browser.
 2. Adjust the panel dimensions, colors, opacity, and corner radius using the controls on the left.
 3. Click **Download Transparent PNG** to save the generated image.
 
