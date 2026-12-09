@@ -45,7 +45,7 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #7c6df2;
+      color: #9ca3af;
     }
     label {
       display: flex;
@@ -66,10 +66,12 @@
     }
     input[type="number"],
     input[type="color"],
-    input[type="range"] {
+    input[type="range"],
+    select {
       width: 100%;
     }
-    input[type="number"] {
+    input[type="number"],
+    select {
       padding: 7px 8px;
       border-radius: 8px;
       border: 1px solid #30363d;
@@ -89,6 +91,23 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .preset-btn {
+      padding: 7px 6px;
+      font-size: 11px;
+      border-radius: 8px;
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+    }
+    .preset-btn:hover {
+      background: #2b313a;
+      border-color: #6b7280;
+    }
     .actions {
       display: flex;
       flex-direction: column;
@@ -106,11 +125,11 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn-primary {
-      background: #7c6df2;
-      color: #fff;
+      background: #e5e7eb;
+      color: #11151c;
     }
     .btn-primary:hover {
-      background: #6a5ae0;
+      background: #ffffff;
     }
     .btn-secondary {
       background: #21262d;
@@ -141,14 +160,14 @@
     }
     .bg-dark {
       background:
-        radial-gradient(circle at 22% 28%, rgba(86, 156, 214, 0.32), transparent 42%),
-        radial-gradient(circle at 78% 72%, rgba(124, 109, 242, 0.28), transparent 46%),
-        linear-gradient(135deg, #0b1017 0%, #16212e 50%, #0d131a 100%);
+        radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.08), transparent 45%),
+        radial-gradient(circle at 78% 72%, rgba(156, 163, 175, 0.12), transparent 50%),
+        linear-gradient(135deg, #090c10 0%, #171c24 55%, #0c1016 100%);
     }
     .bg-light {
       background:
-        radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.8), transparent 45%),
-        linear-gradient(135deg, #7aa2c4 0%, #a5bfd6 50%, #6889a8 100%);
+        radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.9), transparent 48%),
+        linear-gradient(135deg, #cfd6df 0%, #eef2f6 52%, #b8c2ce 100%);
     }
     .preview-toolbar {
       position: absolute;
@@ -156,7 +175,7 @@
       right: 16px;
       display: flex;
       gap: 6px;
-      background: rgba(22, 27, 34, 0.85);
+      background: rgba(22, 27, 34, 0.88);
       padding: 5px;
       border-radius: 10px;
       border: 1px solid #30363d;
@@ -182,7 +201,14 @@
   <aside class="sidebar">
     <div>
       <h1>Panel Glass Generator</h1>
-      <p class="subtitle">Generate realistic translucent glass PNG panels with specular sheen, edge refraction, and micro-frosting.</p>
+      <p class="subtitle">Universal monochrome glass PNG panels (black, gray, white) built for both dark and light backdrops.</p>
+    </div>
+
+    <div class="section-title">Monochrome Presets</div>
+    <div class="preset-grid">
+      <button type="button" class="preset-btn" data-preset="universal">Universal</button>
+      <button type="button" class="preset-btn" data-preset="dark">Dark Slate</button>
+      <button type="button" class="preset-btn" data-preset="light">Light Frost</button>
     </div>
 
     <div class="section-title">Dimensions & Base</div>
@@ -200,17 +226,25 @@
       <input type="range" id="radius" value="20" min="0" max="160" />
     </label>
 
+    <label><span class="label-head">Universal Balance Mode</span>
+      <select id="monoMode">
+        <option value="balanced" selected>Balanced (Gray + White + Dark)</option>
+        <option value="lightSafe">Light-Safe (Stronger Gray/Dark Edge)</option>
+        <option value="darkSafe">Dark-Safe (Stronger White/Gray Glint)</option>
+      </select>
+    </label>
+
     <div class="row">
-      <label><span class="label-head">Glass Tint</span>
-        <input type="color" id="bgColor" value="#162232" />
+      <label><span class="label-head">Base Tint</span>
+        <input type="color" id="bgColor" value="#2b303a" />
       </label>
-      <label><span class="label-head">Specular Light</span>
-        <input type="color" id="borderColor" value="#ffffff" />
+      <label><span class="label-head">Highlight Tone</span>
+        <input type="color" id="borderColor" value="#e5e7eb" />
       </label>
     </div>
 
-    <label><span class="label-head">Base Opacity <span class="val" id="bgOpVal">0.28</span></span>
-      <input type="range" id="bgOpacity" value="0.28" min="0" max="1" step="0.01" />
+    <label><span class="label-head">Base Opacity <span class="val" id="bgOpVal">0.30</span></span>
+      <input type="range" id="bgOpacity" value="0.30" min="0" max="1" step="0.01" />
     </label>
 
     <div class="section-title">Glass Physics & Light</div>
@@ -219,37 +253,37 @@
       <input type="range" id="lightAngle" value="135" min="0" max="360" step="1" />
     </label>
 
-    <label><span class="label-head">Surface Sheen (Reflection) <span class="val" id="sheenVal">0.22</span></span>
-      <input type="range" id="sheenOpacity" value="0.22" min="0" max="0.8" step="0.01" />
+    <label><span class="label-head">Surface Sheen (Reflection) <span class="val" id="sheenVal">0.18</span></span>
+      <input type="range" id="sheenOpacity" value="0.18" min="0" max="0.8" step="0.01" />
     </label>
 
-    <label><span class="label-head">Edge Refraction (Rim) <span class="val" id="bdOpVal">0.42</span></span>
-      <input type="range" id="borderOpacity" value="0.42" min="0" max="1" step="0.01" />
+    <label><span class="label-head">Edge Refraction (Rim) <span class="val" id="bdOpVal">0.34</span></span>
+      <input type="range" id="borderOpacity" value="0.34" min="0" max="1" step="0.01" />
     </label>
 
     <label><span class="label-head">Rim Thickness <span class="val"><span id="bdWVal">1.5</span>px</span></span>
       <input type="range" id="borderWidth" value="1.5" min="0" max="12" step="0.5" />
     </label>
 
-    <label><span class="label-head">Inner Top Glint <span class="val" id="glintVal">0.30</span></span>
-      <input type="range" id="innerGlint" value="0.30" min="0" max="1" step="0.01" />
+    <label><span class="label-head">Inner Top Glint <span class="val" id="glintVal">0.24</span></span>
+      <input type="range" id="innerGlint" value="0.24" min="0" max="1" step="0.01" />
     </label>
 
-    <label><span class="label-head">Frosted Micro-Grain <span class="val" id="grainVal">0.04</span></span>
-      <input type="range" id="grainOpacity" value="0.04" min="0" max="0.2" step="0.005" />
+    <label><span class="label-head">Frosted Micro-Grain <span class="val" id="grainVal">0.035</span></span>
+      <input type="range" id="grainOpacity" value="0.035" min="0" max="0.2" step="0.005" />
     </label>
 
     <div class="actions">
       <button type="button" class="btn-primary" id="downloadBtn">Download Transparent PNG</button>
-      <button type="button" class="btn-secondary" id="resetBtn">Reset Defaults</button>
+      <button type="button" class="btn-secondary" id="resetBtn">Reset Universal Defaults</button>
     </div>
   </aside>
 
   <main class="preview-area bg-checker" id="previewArea">
     <div class="preview-toolbar" id="bgSwitcher">
       <button type="button" data-bg="bg-checker" class="active">Checker</button>
-      <button type="button" data-bg="bg-dark">Dark Scene</button>
-      <button type="button" data-bg="bg-light">Light Scene</button>
+      <button type="button" data-bg="bg-dark">Dark BG</button>
+      <button type="button" data-bg="bg-light">Light BG</button>
     </div>
     <canvas id="canvas"></canvas>
   </main>
@@ -259,15 +293,44 @@
       width: 520,
       height: 280,
       radius: 20,
-      bgColor: '#162232',
-      borderColor: '#ffffff',
-      bgOpacity: 0.28,
+      monoMode: 'balanced',
+      bgColor: '#2b303a',
+      borderColor: '#e5e7eb',
+      bgOpacity: 0.30,
       lightAngle: 135,
-      sheenOpacity: 0.22,
-      borderOpacity: 0.42,
+      sheenOpacity: 0.18,
+      borderOpacity: 0.34,
       borderWidth: 1.5,
-      innerGlint: 0.30,
-      grainOpacity: 0.04
+      innerGlint: 0.24,
+      grainOpacity: 0.035
+    };
+
+    const presets = {
+      universal: { ...defaults },
+      dark: {
+        monoMode: 'darkSafe',
+        bgColor: '#11141a',
+        borderColor: '#f3f4f6',
+        bgOpacity: 0.48,
+        lightAngle: 135,
+        sheenOpacity: 0.16,
+        borderOpacity: 0.36,
+        borderWidth: 1.25,
+        innerGlint: 0.25,
+        grainOpacity: 0.03
+      },
+      light: {
+        monoMode: 'lightSafe',
+        bgColor: '#374151',
+        borderColor: '#ffffff',
+        bgOpacity: 0.22,
+        lightAngle: 135,
+        sheenOpacity: 0.24,
+        borderOpacity: 0.45,
+        borderWidth: 1.5,
+        innerGlint: 0.30,
+        grainOpacity: 0.04
+      }
     };
 
     const fields = Object.keys(defaults).reduce((acc, id) => {
@@ -278,7 +341,6 @@
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
 
-    // Cached micro-noise pattern so frosted texture stays fast and crisp
     const noisePattern = (() => {
       const nCanvas = document.createElement('canvas');
       nCanvas.width = 96;
@@ -326,6 +388,13 @@
       ctx.closePath();
     }
 
+    function applyValues(values) {
+      Object.entries(values).forEach(([key, val]) => {
+        if (fields[key]) fields[key].value = val;
+      });
+      render();
+    }
+
     function render() {
       const w = Math.max(20, Math.min(3840, Number(fields.width.value) || defaults.width));
       const h = Math.max(20, Math.min(2160, Number(fields.height.value) || defaults.height));
@@ -337,6 +406,7 @@
       const bdOp = Number(fields.borderOpacity.value);
       const glintOp = Number(fields.innerGlint.value);
       const grainOp = Number(fields.grainOpacity.value);
+      const mode = fields.monoMode.value;
 
       document.getElementById('radVal').textContent = r;
       document.getElementById('bgOpVal').textContent = bgOp.toFixed(2);
@@ -353,6 +423,9 @@
 
       const baseRgb = hexToRgb(fields.bgColor.value);
       const lightRgb = hexToRgb(fields.borderColor.value);
+      const grayRgb = { r: 156, g: 163, b: 175 };
+      const darkRgb = { r: 17, g: 24, b: 39 };
+
       const inset = bw / 2;
       const innerW = w - bw;
       const innerH = h - bw;
@@ -362,26 +435,26 @@
       drawRoundedPath(inset, inset, innerW, innerH, innerR);
       ctx.clip();
 
-      // 1. Translucent body with subtle depth gradient
+      // 1. Neutral body gradient (gray midtone + base tint)
       const bodyGrad = angledGradient(w, h, angle);
-      bodyGrad.addColorStop(0, rgba(baseRgb, bgOp * 1.12));
-      bodyGrad.addColorStop(0.55, rgba(baseRgb, bgOp * 0.92));
-      bodyGrad.addColorStop(1, rgba(baseRgb, bgOp * 1.05));
+      bodyGrad.addColorStop(0, rgba(baseRgb, bgOp * 1.05));
+      bodyGrad.addColorStop(0.5, rgba(grayRgb, bgOp * 0.45));
+      bodyGrad.addColorStop(1, rgba(baseRgb, bgOp * 1.15));
       ctx.fillStyle = bodyGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Specular surface reflection (glass sheen)
+      // 2. Specular surface sheen (white/gray reflection)
       if (sheenOp > 0) {
         const sheenGrad = angledGradient(w, h, angle);
         sheenGrad.addColorStop(0, rgba(lightRgb, sheenOp));
-        sheenGrad.addColorStop(0.38, rgba(lightRgb, sheenOp * 0.22));
-        sheenGrad.addColorStop(0.62, rgba(lightRgb, 0));
-        sheenGrad.addColorStop(1, rgba(lightRgb, sheenOp * 0.35));
+        sheenGrad.addColorStop(0.42, rgba(grayRgb, sheenOp * 0.25));
+        sheenGrad.addColorStop(0.7, rgba(lightRgb, 0));
+        sheenGrad.addColorStop(1, rgba(lightRgb, sheenOp * 0.25));
         ctx.fillStyle = sheenGrad;
         ctx.fillRect(0, 0, w, h);
       }
 
-      // 3. Frosted micro-grain texture
+      // 3. Frosted micro-grain
       if (grainOp > 0 && noisePattern) {
         ctx.save();
         ctx.globalAlpha = grainOp;
@@ -390,7 +463,7 @@
         ctx.restore();
       }
 
-      // 4. Inner specular glint along top/light-facing inner edge
+      // 4. Inner top glint
       if (glintOp > 0) {
         ctx.save();
         const glintGrad = ctx.createLinearGradient(0, inset, 0, inset + Math.min(28, innerH * 0.25));
@@ -405,13 +478,23 @@
 
       ctx.restore();
 
-      // 5. Directional Fresnel edge refraction (brighter toward light source)
+      // 5. Dual-tone monochrome edge (works on both bright snow/light and dark backgrounds)
       if (bw > 0 && bdOp > 0) {
         const rimGrad = angledGradient(w, h, angle);
-        rimGrad.addColorStop(0, rgba(lightRgb, bdOp));
-        rimGrad.addColorStop(0.45, rgba(lightRgb, bdOp * 0.28));
-        rimGrad.addColorStop(0.75, rgba(lightRgb, bdOp * 0.14));
-        rimGrad.addColorStop(1, rgba(lightRgb, bdOp * 0.55));
+        if (mode === 'lightSafe') {
+          rimGrad.addColorStop(0, rgba(darkRgb, bdOp * 0.65));
+          rimGrad.addColorStop(0.5, rgba(grayRgb, bdOp * 0.55));
+          rimGrad.addColorStop(1, rgba(darkRgb, bdOp * 0.75));
+        } else if (mode === 'darkSafe') {
+          rimGrad.addColorStop(0, rgba(lightRgb, bdOp));
+          rimGrad.addColorStop(0.5, rgba(grayRgb, bdOp * 0.35));
+          rimGrad.addColorStop(1, rgba(lightRgb, bdOp * 0.45));
+        } else {
+          // Balanced: light highlight on light-facing side, dark/gray anchor on opposite side
+          rimGrad.addColorStop(0, rgba(lightRgb, bdOp * 0.9));
+          rimGrad.addColorStop(0.5, rgba(grayRgb, bdOp * 0.45));
+          rimGrad.addColorStop(1, rgba(darkRgb, bdOp * 0.65));
+        }
 
         drawRoundedPath(inset, inset, innerW, innerH, innerR);
         ctx.lineWidth = bw;
@@ -422,6 +505,14 @@
 
     Object.values(fields).forEach((el) => {
       el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (presets[key]) applyValues(presets[key]);
+      });
     });
 
     document.getElementById('bgSwitcher').addEventListener('click', (e) => {
@@ -440,12 +531,7 @@
       link.click();
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      Object.entries(defaults).forEach(([key, val]) => {
-        fields[key].value = val;
-      });
-      render();
-    });
+    document.getElementById('resetBtn').addEventListener('click', () => applyValues(defaults));
 
     render();
   </script>
